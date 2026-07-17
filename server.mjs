@@ -53,6 +53,7 @@ const server = createServer(async (request, response) => {
         ok: true,
         service: "yossa-site",
         telegramConfigured: isTelegramConfigured(),
+        oneCConfigured: isOneCConfigured(),
         dryRun: isDryRun(),
       });
     }
@@ -102,12 +103,12 @@ async function handleLead(request, response) {
     });
   }
 
-  const message = formatTelegramMessage(lead);
-  await sendTelegramMessage(message);
+  const deliveries = await deliverLead(lead);
 
   return sendJson(response, 200, {
     ok: true,
     message: "Спасибо, заявка принята. Администратор свяжется с вами для подбора времени.",
+    deliveries,
   });
 }
 
@@ -215,6 +216,48 @@ function formatTelegramMessage(lead) {
   return lines.join("\n");
 }
 
+async function deliverLead(lead) {
+  const deliveries = [];
+
+  if (isTelegramConfigured() || isDryRun()) {
+    deliveries.push(runDelivery("telegram", () => sendTelegramMessage(formatTelegramMessage(lead))));
+  }
+
+  if (isOneCConfigured()) {
+    deliveries.push(runDelivery("1c", () => sendOneCLead(lead)));
+  }
+
+  if (deliveries.length === 0) {
+    throw new Error("No lead delivery channels are configured");
+  }
+
+  const results = await Promise.all(deliveries);
+  const failed = results.filter((result) => !result.ok);
+
+  if (failed.length > 0) {
+    console.warn("Lead delivery failed:", failed);
+  }
+
+  if (failed.length === results.length) {
+    throw new Error("All lead delivery channels failed");
+  }
+
+  return results;
+}
+
+async function runDelivery(name, delivery) {
+  try {
+    await delivery();
+    return { name, ok: true };
+  } catch (error) {
+    return {
+      name,
+      ok: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
+}
+
 async function sendTelegramMessage(text) {
   if (isDryRun()) {
     console.log("[TELEGRAM_DRY_RUN]", getTelegramChatIds().join(", ") || "no chat ids", text);
@@ -262,6 +305,58 @@ async function sendTelegramToChat(token, chatId, text) {
 
   if (!telegramResponse.ok || result.ok === false) {
     throw new Error(`Telegram sendMessage failed: ${result.description || telegramResponse.status}`);
+  }
+}
+
+async function sendOneCLead(lead) {
+  const webhookUrl = process.env.ONEC_WEBHOOK_URL;
+  if (!webhookUrl) {
+    throw new Error("1C webhook URL is not configured");
+  }
+
+  const payload = {
+    name: lead.name,
+    phone: lead.phone,
+    interest: lead.interest,
+    comment: `Заявка с сайта YÖSSA. Интерес: ${lead.interest}`,
+    source: lead.source,
+    page: lead.page,
+    createdAt: lead.createdAt,
+    client_name: lead.name,
+    client_phone: lead.phone,
+    data: {
+      userAgent: lead.userAgent,
+      ip: lead.ip,
+      host: lead.host,
+    },
+  };
+
+  if (isOneCDryRun()) {
+    console.log("[ONEC_DRY_RUN]", payload);
+    return;
+  }
+
+  const headers = {
+    "Content-Type": "application/json",
+  };
+
+  if (process.env.ONEC_WEBHOOK_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.ONEC_WEBHOOK_TOKEN}`;
+  }
+
+  if (process.env.ONEC_WEBHOOK_HEADER_NAME && process.env.ONEC_WEBHOOK_HEADER_VALUE) {
+    headers[process.env.ONEC_WEBHOOK_HEADER_NAME] = process.env.ONEC_WEBHOOK_HEADER_VALUE;
+  }
+
+  const response = await fetch(webhookUrl, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+  const text = await response.text().catch(() => "");
+
+  if (!response.ok) {
+    throw new Error(`1C webhook failed: ${response.status} ${text.slice(0, 240)}`);
   }
 }
 
@@ -373,8 +468,16 @@ function isTelegramConfigured() {
   return Boolean(process.env.TELEGRAM_BOT_TOKEN && getTelegramChatIds().length > 0);
 }
 
+function isOneCConfigured() {
+  return Boolean(process.env.ONEC_WEBHOOK_URL);
+}
+
 function isDryRun() {
   return process.env.TELEGRAM_DRY_RUN === "true";
+}
+
+function isOneCDryRun() {
+  return process.env.ONEC_DRY_RUN === "true";
 }
 
 function formatDate(value) {

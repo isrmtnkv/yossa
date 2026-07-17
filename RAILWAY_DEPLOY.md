@@ -1,9 +1,9 @@
-# YOSSA: GitHub Pages + Railway + Telegram
+# YOSSA: GitHub Pages + Railway + Telegram + 1C
 
 Схема:
 
 ```text
-GitHub Pages -> Railway API -> Telegram bot
+GitHub Pages -> Railway API -> Telegram bot + 1C webhook
 ```
 
 Секреты хранятся только в Railway. На GitHub лежит статический сайт и публичный адрес Railway API.
@@ -26,7 +26,7 @@ https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getUpdates
 
 ## 2. Railway
 
-Railway нужен только для API заявок и отправки в Telegram.
+Railway нужен только для API заявок и отправки в Telegram/1C.
 
 Если деплоите весь репозиторий, укажите root directory:
 
@@ -47,9 +47,12 @@ npm start
 ```text
 TELEGRAM_BOT_TOKEN=...
 TELEGRAM_CHAT_ID=1581774364,964317402
+ONEC_WEBHOOK_URL=https://cloud.1c.fitness/api/hs/lead/Webhook/...
 LEAD_SOURCE=YOSSA GitHub Pages
 ALLOWED_ORIGINS=https://yossafitness.ru,http://yossafitness.ru,https://www.yossafitness.ru,http://www.yossafitness.ru,https://isrmtnkv.github.io
 ```
+
+Реальный `ONEC_WEBHOOK_URL` храните только в Railway Variables, не в публичном GitHub-коде.
 
 После включения HTTPS можно оставить только HTTPS-домены:
 
