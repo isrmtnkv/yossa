@@ -184,6 +184,7 @@ function normalizeLead(body, request) {
     name: clean(body.name, 80),
     phone: clean(body.phone, 40),
     interest: clean(body.interest, 80) || "Гостевой визит",
+    plan: clean(body.plan, 80),
     website: clean(body.website, 120),
     page: clean(body.page, 240),
     source: clean(body.source, 80) || process.env.LEAD_SOURCE || "YOSSA site",
@@ -315,16 +316,19 @@ async function sendOneCLead(lead) {
   }
 
   const payload = {
-    name: lead.name,
-    phone: lead.phone,
-    interest: lead.interest,
-    comment: `Заявка с сайта YÖSSA. Интерес: ${lead.interest}`,
     source: lead.source,
-    page: lead.page,
-    createdAt: lead.createdAt,
-    client_name: lead.name,
-    client_phone: lead.phone,
-    data: {
+    event: "lead.created",
+    title: "Заявка с сайта YÖSSA",
+    lead: {
+      name: lead.name,
+      phone: lead.phone,
+      interest: lead.interest,
+      plan: lead.plan || null,
+      page: lead.page || null,
+      createdAt: lead.createdAt,
+      receivedAt: lead.createdAt,
+    },
+    meta: {
       userAgent: lead.userAgent,
       ip: lead.ip,
       host: lead.host,

@@ -587,6 +587,10 @@ h1 {
   gap: 10px;
 }
 
+.membership-extra-title {
+  margin-top: 44px;
+}
+
 .membership-card {
   position: relative;
   min-height: 430px;
