@@ -12,37 +12,30 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <!-- Top.Mail.Ru counter -->
+    <!-- Top.Mail.Ru counter. It starts after cookie consent. -->
     <script type="text/javascript">
-      var _tmr = window._tmr || (window._tmr = []);
-      _tmr.push({ id: "3793432", type: "pageView", start: (new Date()).getTime() });
-      (function (d, w, id) {
-        if (d.getElementById(id)) return;
-        var ts = d.createElement("script");
-        ts.type = "text/javascript";
-        ts.async = true;
-        ts.id = id;
-        ts.src = "https://top-fwz1.mail.ru/js/code.js";
-        var f = function () {
-          var s = d.getElementsByTagName("script")[0];
-          s.parentNode.insertBefore(ts, s);
-        };
-        if (w.opera == "[object Opera]") {
-          d.addEventListener("DOMContentLoaded", f, false);
-        } else {
-          f();
-        }
-      })(document, window, "tmr-code");
+      if (document.cookie.indexOf("yossa-cookie-consent=accepted") !== -1) {
+        var _tmr = window._tmr || (window._tmr = []);
+        _tmr.push({ id: "3793432", type: "pageView", start: (new Date()).getTime() });
+        (function (d, w, id) {
+          if (d.getElementById(id)) return;
+          var ts = d.createElement("script");
+          ts.type = "text/javascript";
+          ts.async = true;
+          ts.id = id;
+          ts.src = "https://top-fwz1.mail.ru/js/code.js";
+          var f = function () {
+            var s = d.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(ts, s);
+          };
+          if (w.opera == "[object Opera]") {
+            d.addEventListener("DOMContentLoaded", f, false);
+          } else {
+            f();
+          }
+        })(document, window, "tmr-code");
+      }
     </script>
-    <noscript>
-      <div>
-        <img
-          src="https://top-fwz1.mail.ru/counter?id=3793432;js=na"
-          style="position:absolute;left:-9999px;"
-          alt="Top.Mail.Ru"
-        >
-      </div>
-    </noscript>
     <!-- /Top.Mail.Ru counter -->
     <div class="page-shell" id="top">
       <header class="topbar" aria-label="Главная навигация">
@@ -514,6 +507,13 @@
                 <option>Wellness и массаж</option>
               </select>
             </label>
+            <label class="consent-field">
+              <input type="checkbox" name="consent" value="yes" required>
+              <span>
+                Соглашаюсь на обработку персональных данных и ознакомлен(а) с
+                <a href="privacy.html" target="_blank" rel="noreferrer">Политикой конфиденциальности</a>.
+              </span>
+            </label>
             <button class="primary-button form-button" type="submit">Отправить заявку</button>
             <p class="form-message" role="status" aria-live="polite"></p>
           </form>
@@ -545,7 +545,40 @@
           </div>
         </section>
       </main>
+
+      <footer class="site-footer">
+        <div class="site-footer-main">
+          <a class="brand" href="#top" aria-label="YÖSSA Women's Fitness">
+            <img src="assets/yossa-logo.png" alt="" aria-hidden="true">
+            <span>YÖSSA</span>
+          </a>
+          <p>Женский фитнес-клуб в Майкопе</p>
+          <nav class="legal-links" aria-label="Правовая информация">
+            <a href="offer.html">Договор оферты</a>
+            <a href="privacy.html">Политика конфиденциальности</a>
+            <a href="cookies.html">Политика Cookie</a>
+          </nav>
+        </div>
+        <div class="site-footer-bottom">
+          <span>© 2026 YÖSSA Women&apos;s Fitness</span>
+          <span>ИП Нурулоева Бибикурия Илхомиддиновна</span>
+        </div>
+      </footer>
     </div>
+
+    <aside class="cookie-banner" data-cookie-banner hidden aria-label="Согласие на cookie">
+      <div>
+        <strong>Мы используем cookie</strong>
+        <p>
+          Это помогает сайту работать стабильнее и показывает, как им пользуются. Подробнее
+          — в <a href="cookies.html">политике Cookie</a>.
+        </p>
+      </div>
+      <div class="cookie-actions">
+        <button class="secondary-button" type="button" data-cookie-decline>Отклонить</button>
+        <button class="primary-button" type="button" data-cookie-accept>Принять</button>
+      </div>
+    </aside>
 
     <script src="config.js"></script>
     <script src="script.js"></script>

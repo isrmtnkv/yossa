@@ -136,6 +136,62 @@ if (prefersReducedMotion || !("IntersectionObserver" in window)) {
 const form = document.querySelector(".contact-form");
 const message = document.querySelector(".form-message");
 
+const cookieBanner = document.querySelector("[data-cookie-banner]");
+const cookieAccept = document.querySelector("[data-cookie-accept]");
+const cookieDecline = document.querySelector("[data-cookie-decline]");
+
+function getCookie(name) {
+  const prefix = `${name}=`;
+  const cookie = document.cookie.split("; ").find((item) => item.startsWith(prefix));
+  return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : "";
+}
+
+function setCookie(name, value, maxAge) {
+  document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+}
+
+function loadMailCounter() {
+  if (document.getElementById("tmr-code")) return;
+
+  window._tmr = window._tmr || [];
+  window._tmr.push({ id: "3793432", type: "pageView", start: (new Date()).getTime() });
+
+  const script = document.createElement("script");
+  script.type = "text/javascript";
+  script.async = true;
+  script.id = "tmr-code";
+  script.src = "https://top-fwz1.mail.ru/js/code.js";
+  document.head.appendChild(script);
+}
+
+function hideCookieBanner() {
+  if (cookieBanner) cookieBanner.hidden = true;
+}
+
+if (cookieBanner) {
+  const cookieConsent = getCookie("yossa-cookie-consent");
+
+  if (cookieConsent === "accepted") {
+    hideCookieBanner();
+    loadMailCounter();
+  } else if (cookieConsent === "declined") {
+    hideCookieBanner();
+  } else {
+    cookieBanner.hidden = false;
+  }
+
+  cookieAccept?.addEventListener("click", () => {
+    setCookie("yossa-cookie-consent", "accepted", 31536000);
+    hideCookieBanner();
+    loadMailCounter();
+  });
+
+  cookieDecline?.addEventListener("click", () => {
+    setCookie("yossa-cookie-consent", "declined", 31536000);
+    hideCookieBanner();
+  });
+}
+
 if (form && message) {
   const submitButton = form.querySelector("[type='submit']");
   const defaultButtonText = submitButton ? submitButton.textContent : "";
@@ -148,12 +204,18 @@ if (form && message) {
     const phone = String(formData.get("phone") || "").trim();
     const interest = String(formData.get("interest") || "Гостевой визит").trim();
     const website = String(formData.get("website") || "").trim();
+    const consent = formData.get("consent") === "yes";
     const endpoint = getLeadEndpoint();
 
     message.classList.remove("is-ok");
 
     if (!name || !phone) {
       message.textContent = "Заполните имя и телефон, чтобы администратор смог связаться с вами.";
+      return;
+    }
+
+    if (!consent) {
+      message.textContent = "Подтвердите согласие на обработку персональных данных.";
       return;
     }
 
