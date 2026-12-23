@@ -164,6 +164,40 @@ function loadMailCounter() {
   document.head.appendChild(script);
 }
 
+function loadYandexMetrika() {
+  if (window.__yossaYandexMetrikaLoaded) return;
+  window.__yossaYandexMetrikaLoaded = true;
+
+  (function (m, e, t, r, i, k, a) {
+    m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+    m[i].l = 1 * new Date();
+    for (let j = 0; j < document.scripts.length; j += 1) {
+      if (document.scripts[j].src === r) return;
+    }
+    k = e.createElement(t);
+    a = e.getElementsByTagName(t)[0];
+    k.async = true;
+    k.src = r;
+    a.parentNode.insertBefore(k, a);
+  })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js?id=115280180", "ym");
+
+  window.ym(115280180, "init", {
+    ssr: true,
+    webvisor: true,
+    clickmap: true,
+    ecommerce: "dataLayer",
+    referrer: document.referrer,
+    url: window.location.href,
+    accurateTrackBounce: true,
+    trackLinks: true,
+  });
+}
+
+function loadAnalyticsCounters() {
+  loadMailCounter();
+  loadYandexMetrika();
+}
+
 function hideCookieBanner() {
   if (cookieBanner) cookieBanner.hidden = true;
 }
@@ -173,7 +207,7 @@ if (cookieBanner) {
 
   if (cookieConsent === "accepted") {
     hideCookieBanner();
-    loadMailCounter();
+    loadAnalyticsCounters();
   } else if (cookieConsent === "declined") {
     hideCookieBanner();
   } else {
@@ -183,7 +217,7 @@ if (cookieBanner) {
   cookieAccept?.addEventListener("click", () => {
     setCookie("yossa-cookie-consent", "accepted", 31536000);
     hideCookieBanner();
-    loadMailCounter();
+    loadAnalyticsCounters();
   });
 
   cookieDecline?.addEventListener("click", () => {
