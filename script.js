@@ -243,8 +243,16 @@ if (form && message) {
 
     message.classList.remove("is-ok");
 
-    if (!name || !phone) {
-      message.textContent = "Заполните имя и телефон, чтобы администратор смог связаться с вами.";
+    if (!name) {
+      message.textContent = "Укажите имя.";
+      form.elements.namedItem("name").focus();
+      return;
+    }
+
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (!/^\+?[\d\s().-]+$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      message.textContent = "Введите номер телефона, например +7 999 000-00-00.";
+      form.elements.namedItem("phone").focus();
       return;
     }
 
@@ -254,7 +262,7 @@ if (form && message) {
     }
 
     if (window.location.protocol === "file:" && endpoint.startsWith("/")) {
-      message.textContent = "Форма готова. Для отправки заявки откройте сайт через GitHub Pages, Railway или локальный сервер.";
+      message.textContent = "Для отправки заявки откройте опубликованный сайт.";
       return;
     }
 
@@ -276,7 +284,12 @@ if (form && message) {
 
       const payload = await response.json().catch(() => ({}));
 
-      if (!response.ok || payload.ok === false) {
+      if (response.status === 400 && typeof payload.message === "string") {
+        message.textContent = payload.message;
+        return;
+      }
+
+      if (!response.ok || payload.ok !== true) {
         throw new Error(payload.message || "Lead request failed");
       }
 

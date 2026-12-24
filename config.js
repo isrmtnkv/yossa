@@ -1,2 +1,2 @@
-// Public frontend config. Telegram secrets stay only in Railway env vars.
-window.YOSSA_API_URL = "https://yossa-production.up.railway.app";
+// Public lead endpoint. Integration credentials are stored on the server.
+window.YOSSA_API_URL = "https://yossa-leads.host67.com";
