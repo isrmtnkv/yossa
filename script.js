@@ -306,6 +306,9 @@ if (form && message) {
 }
 
 function getLeadEndpoint() {
+  const directEndpoint = String(window.YOSSA_LEAD_ENDPOINT || "").trim();
+  if (directEndpoint) return directEndpoint;
+
   const configuredUrl = String(window.YOSSA_API_URL || "").trim();
 
   if (!configuredUrl) {
